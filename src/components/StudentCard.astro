@@ -1,0 +1,167 @@
+---
+import type { Student } from '../types/student';
+
+interface Props {
+  student: Student;
+}
+
+const { student } = Astro.props;
+---
+
+<div class="student-card">
+  <div class="student-header">
+    <img
+      src={student.avatar}
+      alt={`${student.name}'s avatar`}
+      width="60"
+      height="60"
+      class="avatar"
+    />
+    <div class="student-info">
+      <h3 class="student-name">{student.name}</h3>
+      <p class="student-email">{student.email}</p>
+      <div class="status-badge">
+        <span class={`status ${student.enrolled ? 'enrolled' : 'not-enrolled'}`}>
+          {student.enrolled ? '🟢 Enrolled' : '🔴 Not Enrolled'}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="student-details">
+    <div class="detail-row">
+      <span class="label">Major:</span>
+      <span class="value">{student.major}</span>
+    </div>
+    <div class="detail-row">
+      <span class="label">Grade:</span>
+      <span class="value">{student.grade}</span>
+    </div>
+    <div class="detail-row">
+      <span class="label">GPA:</span>
+      <span class="value gpa">{student.gpa.toFixed(1)}</span>
+    </div>
+  </div>
+
+  <div class="courses-section">
+    <h4>Current Courses:</h4>
+    <div class="courses-list">
+      {student.courses.map(course => (
+        <span class="course-tag">{course}</span>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .student-card {
+    border: 1px solid #e1e5e9;
+    border-radius: 12px;
+    padding: 1.5rem;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .student-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  .student-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .avatar {
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .student-info {
+    flex: 1;
+  }
+
+  .student-name {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1a202c;
+  }
+
+  .student-email {
+    margin: 0 0 0.5rem 0;
+    color: #718096;
+    font-size: 0.9rem;
+  }
+
+  .status-badge {
+    margin-top: 0.25rem;
+  }
+
+  .status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  .status.enrolled {
+    background-color: #f0fff4;
+    color: #2d3748;
+  }
+
+  .status.not-enrolled {
+    background-color: #fed7d7;
+    color: #2d3748;
+  }
+
+  .student-details {
+    margin-bottom: 1rem;
+  }
+
+  .detail-row {
+    display: flex;
+    justify-content: between;
+    margin-bottom: 0.5rem;
+  }
+
+  .label {
+    font-weight: 600;
+    color: #4a5568;
+    min-width: 80px;
+  }
+
+  .value {
+    color: #2d3748;
+  }
+
+  .gpa {
+    font-weight: 600;
+    color: #2b6cb0;
+  }
+
+  .courses-section h4 {
+    margin: 0 0 0.75rem 0;
+    color: #2d3748;
+    font-size: 1rem;
+  }
+
+  .courses-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .course-tag {
+    background-color: #edf2f7;
+    padding: 0.25rem 0.75rem;
+    border-radius: 16px;
+    font-size: 0.8rem;
+    color: #4a5568;
+    border: 1px solid #e2e8f0;
+  }
+</style>
