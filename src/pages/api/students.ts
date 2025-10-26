@@ -11,7 +11,8 @@ export const GET: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({
       success: true,
       data: students,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      source: 'mock-api'
     }), {
       status: 200,
       headers: {

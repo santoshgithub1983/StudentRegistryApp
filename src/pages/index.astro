@@ -1,5 +1,4 @@
 ---
-// This runs on the server during SSR
 import StudentCard from '../components/StudentCard.astro';
 
 interface ApiResponse {
@@ -7,41 +6,146 @@ interface ApiResponse {
   data: any[];
   timestamp: string;
   error?: string;
+  source?: string;
 }
+
+// Enhanced API URL determination with absolute URL construction
+const getApiUrl = () => {
+  const envApiUrl = import.meta.env.ASTRO_API_BASE_URL;
+  console.log('🔍 [SSR] Environment ASTRO_API_BASE_URL:', envApiUrl);
+
+  // In development with real server, use the external API
+  if (envApiUrl) {
+    const apiUrl = `${envApiUrl}/api/students`;
+    console.log('🔍 [SSR] Using external API:', apiUrl);
+    return apiUrl;
+  }
+
+  // In test/dev mode without real server, use the internal mock API with absolute URL
+  // Use Astro.url to construct absolute URL for SSR fetch
+  const baseUrl = new URL(Astro.request.url);
+  const internalApiUrl = `${baseUrl.origin}/api/students`;
+  console.log('🔍 [SSR] Using internal mock API with absolute URL:', internalApiUrl);
+  return internalApiUrl;
+};
 
 // Fetch data during SSR
 let students: any[] = [];
 let loading = false;
 let error: string | null = null;
+let apiSource = 'unknown';
+let apiUrlUsed = '';
 
 try {
   loading = true;
-  // This fetch happens on the server during SSR
-  const response = await fetch(`${new URL(Astro.request.url).origin}/api/students`);
+  apiUrlUsed = getApiUrl();
+
+  console.log(`🚀 [SSR] Starting fetch from: ${apiUrlUsed}`);
+
+  // Use the constructed absolute URL for fetch
+  const response = await fetch(apiUrlUsed, {
+    headers: {
+      Accept: 'application/json',
+      'User-Agent': 'Astro-SSR',
+    },
+  });
+
+  console.log(`📨 [SSR] Response status: ${response.status}`);
 
   if (response.ok) {
     const result: ApiResponse = await response.json();
+    console.log(`✅ [SSR] API Response:`, {
+      success: result.success,
+      dataLength: result.data?.length,
+      source: result.source,
+    });
+
     if (result.success) {
       students = result.data;
+      apiSource = result.source || 'mock-api';
     } else {
       error = result.error || 'Unknown error occurred';
+      console.error('❌ [SSR] API returned error:', error);
     }
   } else {
     error = `HTTP error! status: ${response.status}`;
+    console.error('❌ [SSR] HTTP Error:', error);
+
+    // Try to get error details from response body
+    try {
+      const errorBody = await response.text();
+      console.error('❌ [SSR] Error response body:', errorBody);
+    } catch (e) {
+      // Ignore if we can't read error body
+    }
   }
 } catch (err) {
   error = err instanceof Error ? err.message : 'Failed to fetch students';
+  console.error('💥 [SSR] Fetch Error:', err);
+  console.error('💥 [SSR] Error details:', {
+    url: apiUrlUsed,
+    stack: err instanceof Error ? err.stack : 'No stack',
+  });
 } finally {
   loading = false;
+  console.log(`🏁 [SSR] Fetch completed:`, {
+    studentsCount: students.length,
+    error: error,
+    apiSource: apiSource,
+    loading: loading,
+  });
 }
 ---
 
+<!-- Rest of your HTML and styles remain the same -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Student Directory - SSR Mock Demo</title>
+    <title>Student Directory - {apiSource === 'real-api-server' ? 'Real API' : 'Mock API'}</title>
     <style>
+      .api-source {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background: #3182ce;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        z-index: 1000;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .api-source.real {
+        background: #38a169;
+      }
+
+      .api-source.mock {
+        background: #d69e2e;
+      }
+
+      .debug-info {
+        background: #f7fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 1rem;
+        margin: 1rem 0;
+        font-family: 'Monaco', 'Consolas', monospace;
+        font-size: 0.8rem;
+      }
+
+      .debug-info h4 {
+        margin: 0 0 0.5rem 0;
+        color: #4a5568;
+      }
+
+      .debug-info pre {
+        margin: 0;
+        white-space: pre-wrap;
+      }
+
       :root {
         --primary-color: #3182ce;
         --bg-color: #f7fafc;
@@ -165,17 +269,42 @@ try {
   </head>
 
   <body>
+    <!-- API Source Indicator -->
+    <div class={`api-source ${apiSource === 'real-api-server' ? 'real' : 'mock'}`}>
+      {apiSource === 'real-api-server' ? '🟢 Real API' : '🟡 Mock API'}
+    </div>
+
     <div class="container">
       <div class="header">
         <h1>🎓 Student Directory</h1>
-        <p>SSR-powered with mock API data</p>
+        <p>SSR-powered with {apiSource === 'real-api-server' ? 'real' : 'mock'} API data</p>
+        <p style="font-size: 0.9rem; color: #a0aec0; margin-top: 0.5rem;">
+          Data source: {apiSource} | API: {apiUrlUsed}
+        </p>
+      </div>
+
+      <!-- Debug Information -->
+      <div class="debug-info">
+        <h4>🔧 Debug Information</h4>
+        <pre>{
+JSON.stringify({
+  environment: import.meta.env.MODE,
+  apiBaseUrl: import.meta.env.ASTRO_API_BASE_URL || 'not-set',
+  apiSource: apiSource,
+  apiUrlUsed: apiUrlUsed,
+  studentsCount: students.length,
+  error: error,
+  loading: loading,
+  requestUrl: Astro.request.url
+}, null, 2)
+}</pre>
       </div>
 
       {
         loading && (
           <div class="loading">
             <div class="spinner" />
-            <p>Loading student data from server...</p>
+            <p>Loading student data from {apiSource === 'real-api-server' ? 'real API server' : 'mock API'}...</p>
           </div>
         )
       }
@@ -185,6 +314,17 @@ try {
           <div class="error">
             <h3>⚠️ Error Loading Data</h3>
             <p>{error}</p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+              API Source: {apiSource} | URL: {apiUrlUsed}
+            </p>
+            <div style="margin-top: 1rem; text-align: left; background: #fff5f5; padding: 1rem; border-radius: 4px;">
+              <h4 style="margin: 0 0 0.5rem 0;">Troubleshooting Tips:</h4>
+              <ul style="margin: 0; padding-left: 1.5rem;">
+                <li>Make sure the Astro dev server is running</li>
+                <li>Check that the mock API endpoint is accessible</li>
+                <li>Verify the URL construction in server-side fetch</li>
+              </ul>
+            </div>
           </div>
         )
       }

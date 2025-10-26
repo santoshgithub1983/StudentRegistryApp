@@ -1,0 +1,57 @@
+[
+  {
+    "id": 1,
+    "name": "Emma Thompson",
+    "email": "emma.thompson@university.edu",
+    "avatar": "https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=150&h=150&fit=crop&crop=face",
+    "grade": "Senior",
+    "major": "Computer Science",
+    "gpa": 3.9,
+    "enrolled": true,
+    "courses": ["Advanced Algorithms", "Machine Learning", "Cloud Computing"]
+  },
+  {
+    "id": 2,
+    "name": "James Wilson",
+    "email": "james.wilson@university.edu",
+    "avatar": "https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?w=150&h=150&fit=crop&crop=face",
+    "grade": "Junior",
+    "major": "Data Science",
+    "gpa": 3.7,
+    "enrolled": true,
+    "courses": ["Data Visualization", "Statistics", "Python Programming"]
+  },
+  {
+    "id": 3,
+    "name": "Sophia Chen",
+    "email": "sophia.chen@university.edu",
+    "avatar": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&h=150&fit=crop&crop=face",
+    "grade": "Senior",
+    "major": "Bioinformatics",
+    "gpa": 4.0,
+    "enrolled": true,
+    "courses": ["Genomics", "Bioinformatics", "Molecular Biology"]
+  },
+  {
+    "id": 4,
+    "name": "Michael Rodriguez",
+    "email": "michael.rodriguez@university.edu",
+    "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop&crop=face",
+    "grade": "Sophomore",
+    "major": "Cybersecurity",
+    "gpa": 3.5,
+    "enrolled": false,
+    "courses": ["Network Security", "Cryptography", "Ethical Hacking"]
+  },
+  {
+    "id": 5,
+    "name": "Olivia Parker",
+    "email": "olivia.parker@university.edu",
+    "avatar": "https://images.unsplash.com/photo-1534751516642-a1af1ef26a56?w=150&h=150&fit=crop&crop=face",
+    "grade": "Freshman",
+    "major": "Software Engineering",
+    "gpa": 3.8,
+    "enrolled": true,
+    "courses": ["Intro to Programming", "Web Development", "Database Design"]
+  }
+]

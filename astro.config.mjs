@@ -1,10 +1,10 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  output: 'server', // Enable SSR
+  output: 'server',
   vite: {
     ssr: {
-      noExternal: ['src/mocks/**'] // Ensure mocks work in SSR
+      noExternal: ['src/mocks/**']
     }
   }
 });
